@@ -1,0 +1,33 @@
+name: Build dylib
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    env:
+      THEOS: ${{ github.workspace }}/../theos
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: brew install make ldid
+      - name: Install Theos
+        run: git clone --recursive --depth=1 https://github.com/theos/theos.git "$THEOS"
+      - name: Copy iOS SDK from Xcode
+        run: |
+          SDK="$(cd "$(xcrun --sdk iphoneos --show-sdk-path)" && pwd -P)"
+          VER="$(xcrun --sdk iphoneos --show-sdk-version)"
+          mkdir -p "$THEOS/sdks"
+          cp -R "$SDK" "$THEOS/sdks/iPhoneOS$VER.sdk"
+      - name: Build
+        run: |
+          export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+          make clean all FINALPACKAGE=1
+          mkdir -p out
+          cp "$(find .theos/obj -name ModMenu.dylib | head -n 1)" out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ModMenu-dylib
+          path: out/ModMenu.dylib
+          if-no-files-found: error
