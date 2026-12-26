@@ -1,0 +1,8 @@
+Package: com.yourname.modmenu
+Name: ModMenu
+Version: 0.1.0
+Architecture: iphoneos-arm
+Description: Mod Menu tweak for jailed iOS
+Maintainer: yourname
+Author: yourname
+Section: Tweaks
